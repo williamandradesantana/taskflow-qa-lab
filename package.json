@@ -1,0 +1,17 @@
+{
+  "name": "taskflow-qa-lab",
+  "version": "1.0.0",
+  "description": "Aplicação web didática para praticar testes manuais e automação E2E com Playwright.",
+  "main": "app.js",
+  "scripts": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "dotenv": "^18.0.10",
+    "http-server": "^14.1.1"
+  }
+}
