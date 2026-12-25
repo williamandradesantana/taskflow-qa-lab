@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow | QA Lab</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <main id="app" class="app-shell">
+    <section id="login-view" class="login-card" aria-labelledby="login-title">
+      <div class="brand-mark">TF</div>
+      <p class="eyebrow">QA PRACTICE ENVIRONMENT</p>
+      <h1 id="login-title">Entre no TaskFlow</h1>
+      <p class="muted">Organize suas tarefas e pratique testes end-to-end.</p>
+      <form id="login-form" novalidate>
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" placeholder="qa@taskflow.dev" />
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+          placeholder="Digite sua senha" />
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <button class="button primary full" type="submit">Entrar</button>
+      </form>
+      <div class="demo-credentials">
+        <strong>Conta de demonstração</strong>
+        <span>E-mail: qa@taskflow.dev</span>
+        <span>Senha: Playwright123!</span>
+      </div>
+    </section>
+
+    <section id="dashboard-view" hidden>
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="TaskFlow início"><span class="brand-mark small">TF</span> TaskFlow</a>
+        <div class="user-area"><span id="welcome-user">Olá!</span><button id="logout-button"
+            class="button ghost">Sair</button></div>
+      </header>
+      <div class="content">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">SEU ESPAÇO DE TRABALHO</p>
+            <h1>Minhas tarefas</h1>
+            <p class="muted">Acompanhe suas atividades e mantenha tudo em dia.</p>
+          </div>
+          <button id="new-task-button" class="button primary">+ Nova tarefa</button>
+        </div>
+
+        <section class="stats" aria-label="Resumo das tarefas">
+          <article class="stat-card"><span>Total</span><strong id="stat-total">0</strong></article>
+          <article class="stat-card"><span>Pendentes</span><strong id="stat-pending">0</strong></article>
+          <article class="stat-card"><span>Em andamento</span><strong id="stat-progress">0</strong></article>
+          <article class="stat-card"><span>Concluídas</span><strong id="stat-done">0</strong></article>
+        </section>
+
+        <section class="task-panel">
+          <div class="toolbar">
+            <label class="search-wrap" for="search-input"><span aria-hidden="true">⌕</span><input id="search-input"
+                type="search" placeholder="Buscar tarefas..." /></label>
+            <label class="sr-only" for="status-filter">Filtrar por status</label>
+            <select id="status-filter">
+              <option value="all">Todos os status</option>
+              <option value="pending">Pendente</option>
+              <option value="progress">Em andamento</option>
+              <option value="done">Concluída</option>
+            </select>
+            <label class="sr-only" for="priority-filter">Filtrar por prioridade</label>
+            <select id="priority-filter">
+              <option value="all">Todas as prioridades</option>
+              <option value="high">Alta</option>
+              <option value="medium">Média</option>
+              <option value="low">Baixa</option>
+            </select>
+          </div>
+          <div id="loading-state" class="empty-state" hidden><span class="spinner"></span>
+            <p>Carregando tarefas...</p>
+          </div>
+          <div id="error-state" class="empty-state error-panel" hidden>
+            <p class="error-icon">!</p>
+            <h2>Não foi possível carregar as tarefas</h2>
+            <p class="muted">O serviço está temporariamente indisponível.</p><button id="retry-button"
+              class="button secondary">Tentar novamente</button>
+          </div>
+          <div id="empty-state" class="empty-state" hidden>
+            <div class="empty-icon">✓</div>
+            <h2>Nenhuma tarefa encontrada</h2>
+            <p class="muted">Tente alterar os filtros ou crie uma nova tarefa.</p>
+          </div>
+          <div id="task-list" class="task-list" aria-live="polite"></div>
+          <footer class="list-footer"><span id="results-count">0 tarefas</span>
+            <div class="pagination"><button id="previous-page"
+                class="button secondary small-button">Anterior</button><span id="page-indicator">Página 1 de
+                1</span><button id="next-page" class="button secondary small-button">Próxima</button></div>
+          </footer>
+        </section>
+
+        <details class="qa-tools">
+          <summary>Ferramentas para prática de QA</summary>
+          <div class="qa-tools-content">
+            <p>Ative uma falha controlada para testar estados de erro e recuperação.</p>
+            <label class="toggle-row"><input id="simulate-failure" type="checkbox" /> Simular indisponibilidade ao
+              carregar tarefas</label>
+            <label class="toggle-row"><input id="simulate-delay" type="checkbox" /> Simular carregamento lento (2
+              segundos)</label>
+            <button id="reset-data" class="button danger-outline">Restaurar dados de demonstração</button>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="task-dialog" class="task-dialog">
+    <form id="task-form" novalidate>
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">GERENCIAMENTO</p>
+          <h2 id="dialog-title">Nova tarefa</h2>
+        </div><button type="button" id="close-dialog" class="icon-button" aria-label="Fechar">×</button>
+      </div>
+      <input type="hidden" id="task-id" />
+      <label for="task-title">Título <span class="required">*</span></label>
+      <input id="task-title" name="title" maxlength="80" placeholder="Ex.: Criar testes de login" />
+      <p id="title-error" class="field-error" role="alert" hidden></p>
+      <label for="task-description">Descrição</label>
+      <textarea id="task-description" name="description" rows="3" maxlength="240"
+        placeholder="Descreva a tarefa (opcional)"></textarea>
+      <div class="form-grid">
+        <div><label for="task-priority">Prioridade</label><select id="task-priority">
+            <option value="low">Baixa</option>
+            <option value="medium" selected>Média</option>
+            <option value="high">Alta</option>
+          </select></div>
+        <div><label for="task-status">Status</label><select id="task-status">
+            <option value="pending">Pendente</option>
+            <option value="progress">Em andamento</option>
+            <option value="done">Concluída</option>
+          </select></div>
+      </div>
+      <p id="duplicate-error" class="form-error" role="alert" hidden>Já existe uma tarefa com esse título.</p>
+      <div class="dialog-actions"><button type="button" id="cancel-dialog"
+          class="button secondary">Cancelar</button><button type="submit" class="button primary">Salvar tarefa</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="confirm-dialog" class="confirm-dialog">
+    <h2>Excluir tarefa?</h2>
+    <p class="muted">Essa ação não poderá ser desfeita.</p>
+    <div class="dialog-actions"><button id="keep-task" class="button secondary">Cancelar</button><button
+        id="confirm-delete" class="button danger">Excluir</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+
+</html>
